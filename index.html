@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amiel Goco — Senior 3D Artist</title>
+  <meta name="description" content="Senior 3D Environment & Hard Surface Artist — AAA Games & Film" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    /* ─────────────────────────────────────────────
+       DESIGN TOKENS — tweak colors / fonts here
+    ───────────────────────────────────────────── */
+    :root {
+      --bg:          oklch(0.07 0.012 195);
+      --bg2:         oklch(0.10 0.016 195);
+      --surface:     oklch(0.13 0.020 193);
+      --border:      oklch(0.20 0.025 190);
+      --text:        oklch(0.93 0.006 200);
+      --muted:       oklch(0.50 0.016 200);
+      --accent:      oklch(0.68 0.16 170);
+      --accent-glow: oklch(0.68 0.16 170 / 0.22);
+      --radius:      4px;
+      --ff-head:     'Syne', sans-serif;
+      --ff-body:     'DM Sans', sans-serif;
+      --page-pad:    48px;    /* horizontal padding — reduces on mobile */
+    }
+    /* Direction variants (Tweaks panel) */
+    body.dir-studio   { --bg: oklch(0.07 0.018 225); --bg2: oklch(0.10 0.022 222); --surface: oklch(0.14 0.028 218); --border: oklch(0.22 0.032 212); --text: oklch(0.92 0.006 215); --muted: oklch(0.50 0.018 215); }
+    body.dir-editorial{ --bg: oklch(0.08 0.006 45);  --bg2: oklch(0.11 0.008 40);  --surface: oklch(0.14 0.010 38);  --border: oklch(0.22 0.012 38);  --text: oklch(0.94 0.004 60);  --muted: oklch(0.52 0.012 50); }
+
+    /* ─── RESET ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html  { scroll-behavior: smooth; }
+    body  { background: var(--bg); color: var(--text); font-family: var(--ff-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; cursor: none; }
+    img   { display: block; max-width: 100%; }
+    a     { cursor: none; }
+
+    /* ─── MOBILE: restore default cursor, reduce padding ─── */
+    @media (max-width: 768px) {
+      body  { cursor: auto; }
+      a     { cursor: auto; }
+      :root { --page-pad: 20px; }
+    }
+
+    /* ─── CUSTOM CURSOR (desktop only) ─── */
+    #cursor-dot  { width:8px; height:8px; background:var(--accent); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); }
+    #cursor-ring { width:32px; height:32px; border:1.5px solid var(--accent); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .25s,height .25s,opacity .2s; opacity:.6; }
+    body.cursor-hover #cursor-ring { width:56px; height:56px; opacity:.9; }
+    @media (max-width: 768px) { #cursor-dot, #cursor-ring { display:none; } }
+
+    /* ─── SCROLL REVEALS ─── */
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+    .reveal.visible { opacity:1; transform:none; }
+    .reveal-delay-1 { transition-delay:.1s; }
+    .reveal-delay-2 { transition-delay:.2s; }
+    .reveal-delay-3 { transition-delay:.3s; }
+    .reveal-delay-4 { transition-delay:.4s; }
+
+    /* ─── NAV ─── */
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:24px var(--page-pad); display:flex; justify-content:space-between; align-items:center; transition:background .4s, padding .4s; }
+    nav.scrolled { background:oklch(from var(--bg) l c h / 0.92); backdrop-filter:blur(16px); padding:14px var(--page-pad); border-bottom:1px solid var(--border); }
+    .nav-logo { font-family:var(--ff-head); font-weight:700; font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--text); text-decoration:none; }
+    .nav-logo span { color:var(--accent); }
+    .nav-links { display:flex; gap:28px; align-items:center; }
+    .nav-links a { font-size:12px; font-weight:400; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .nav-links a:hover { color:var(--accent); }
+    .nav-cta { color:var(--accent) !important; border:1px solid var(--accent); padding:7px 18px; border-radius:2px; transition:background .2s,color .2s !important; }
+    .nav-cta:hover { background:var(--accent) !important; color:var(--bg) !important; }
+    /* Mobile: hide secondary nav links, keep logo + cta */
+    @media (max-width: 640px) {
+      .nav-links .nav-hide-mobile { display:none; }
+      .nav-links { gap:16px; }
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn-primary { display:inline-flex; align-items:center; gap:10px; padding:13px 26px; background:var(--accent); color:var(--bg); font-family:var(--ff-head); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; border-radius:var(--radius); transition:opacity .2s,transform .2s; border:none; cursor:pointer; }
+    .btn-primary:hover { opacity:.85; transform:translateY(-2px); }
+    .btn-ghost { display:inline-flex; align-items:center; gap:10px; padding:13px 26px; border:1px solid var(--border); color:var(--muted); font-family:var(--ff-head); font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; border-radius:var(--radius); transition:border-color .2s,color .2s; cursor:pointer; background:none; }
+    .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* ─── SECTION LABELS ─── */
+    .section-label { font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-family:var(--ff-head); font-weight:600; margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+    .section-label::before { content:''; display:block; width:20px; height:1px; background:var(--accent); }
+    .section-title { font-family:var(--ff-head); font-weight:800; font-size:clamp(32px,5vw,60px); line-height:1; letter-spacing:-.02em; text-transform:uppercase; margin-bottom:40px; }
+
+    /* ─── HERO ─── */
+    #hero { min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; padding:0 var(--page-pad) 72px; position:relative; overflow:hidden; }
+    .hero-bg-img { position:absolute; inset:0; background-size:cover; background-position:center 35%; z-index:0; filter:saturate(.8) brightness(.55); }
+    .hero-bg-overlay { position:absolute; inset:0; z-index:1; background: linear-gradient(180deg, oklch(from var(--bg) l c h / .5) 0%, var(--bg) 100%), linear-gradient(90deg, var(--bg) 0%, transparent 50%); }
+    .hero-grid-overlay { position:absolute; inset:0; z-index:2; background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px); background-size:80px 80px; opacity:.2; mask-image:linear-gradient(180deg,transparent 0%,black 30%,black 70%,transparent 100%); }
+    .hero-content { position:relative; z-index:3; }
+    .hero-eyebrow { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-family:var(--ff-head); font-weight:600; margin-bottom:20px; display:flex; align-items:center; gap:14px; }
+    .hero-eyebrow::before { content:''; display:block; width:32px; height:1px; background:var(--accent); }
+    .hero-name { font-family:var(--ff-head); font-weight:800; font-size:clamp(52px,9vw,116px); line-height:.92; letter-spacing:-.03em; text-transform:uppercase; margin-bottom:28px; }
+    .hero-name .accent-word { color:var(--accent); }
+    .hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; gap:32px; flex-wrap:wrap; }
+    .hero-desc { max-width:400px; font-size:14px; font-weight:300; color:var(--muted); line-height:1.75; }
+    .hero-desc strong { color:var(--text); font-weight:400; }
+    .hero-actions { display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+    @media (max-width: 640px) {
+      .hero-actions { flex-direction:row; align-items:center; width:100%; }
+      .hero-bottom { flex-direction:column; align-items:flex-start; }
+    }
+    .scroll-hint { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; z-index:3; }
+    .scroll-hint-line { width:1px; height:36px; background:linear-gradient(to bottom,var(--accent),transparent); animation:scrollPulse 2s ease-in-out infinite; }
+    @keyframes scrollPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+    @media (max-width:640px) { .scroll-hint { display:none; } }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap { overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:12px 0; background:var(--bg2); }
+    .ticker-track { display:flex; white-space:nowrap; animation:ticker 30s linear infinite; }
+    .ticker-track:hover { animation-play-state:paused; }
+    @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+    .ticker-item { display:inline-flex; align-items:center; gap:20px; padding:0 20px; font-family:var(--ff-head); font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .ticker-dot { width:4px; height:4px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+    /* ─── FEATURED / CASE STUDY ─── */
+    #featured { padding:100px 0; background:var(--bg2); }
+    .featured-inner { padding:0 var(--page-pad); }
+    .featured-hero-img { width:100%; overflow:hidden; margin-bottom:0; }
+    .featured-hero-img img { width:100%; height:500px; object-fit:cover; object-position:center 40%; display:block; }
+    @media (max-width:768px) { .featured-hero-img img { height:240px; } }
+    .featured-meta { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--border); border-top:none; margin-bottom:64px; }
+    @media (max-width:640px) { .featured-meta { grid-template-columns:1fr 1fr; } }
+    .featured-meta-item { padding:18px 22px; border-right:1px solid var(--border); }
+    .featured-meta-item:last-child { border-right:none; }
+    @media (max-width:640px) { .featured-meta-item:nth-child(2n) { border-right:none; } .featured-meta-item:nth-child(3), .featured-meta-item:nth-child(4) { border-top:1px solid var(--border); } }
+    .meta-label { font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+    .meta-value { font-family:var(--ff-head); font-size:13px; font-weight:600; color:var(--text); }
+    .featured-body { display:grid; grid-template-columns:1fr 1fr; gap:64px; margin-bottom:48px; }
+    @media (max-width:768px) { .featured-body { grid-template-columns:1fr; gap:32px; } }
+    .featured-text h3 { font-family:var(--ff-head); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+    .featured-text p { font-size:14px; font-weight:300; color:var(--muted); line-height:1.85; margin-bottom:16px; }
+    .featured-text p strong { color:var(--text); font-weight:400; }
+    .featured-breakdown { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+    @media (max-width:640px) { .featured-breakdown { grid-template-columns:1fr; } }
+    .breakdown-item { position:relative; overflow:hidden; aspect-ratio:4/3; }
+    .breakdown-item img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.16,1,.3,1); }
+    .breakdown-item:hover img { transform:scale(1.04); }
+    .bd-label { position:absolute; bottom:0; left:0; right:0; padding:8px 12px; background:linear-gradient(transparent,oklch(from var(--bg) l c h / .85)); font-size:10px; letter-spacing:.06em; color:var(--text); }
+
+    /* ─── GALLERY ─── */
+    #gallery { padding:100px var(--page-pad); }
+    .gallery-tabs { display:flex; border:1px solid var(--border); width:fit-content; margin-bottom:40px; border-radius:var(--radius); overflow:hidden; }
+    .gallery-tab { padding:9px 22px; font-family:var(--ff-head); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); cursor:pointer; transition:background .2s,color .2s; border:none; background:none; }
+    .gallery-tab.active { background:var(--accent); color:var(--bg); }
+    .gallery-tab:not(.active):hover { color:var(--text); }
+    .gallery-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+    @media (max-width:900px) { .gallery-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:540px) { .gallery-grid { grid-template-columns:1fr; } }
+    /* On mobile, wide cards collapse to full width */
+    @media (max-width:900px) { .gallery-card[data-wide="true"] { grid-column:span 2 !important; } }
+    @media (max-width:540px) { .gallery-card[data-wide="true"] { grid-column:span 1 !important; aspect-ratio:16/10 !important; } .gallery-card[data-tall="true"] { aspect-ratio:16/10 !important; } }
+    .gallery-card { position:relative; overflow:hidden; background:var(--surface); cursor:pointer; }
+    .gallery-card img { width:100%; height:100%; object-fit:cover; transition:transform .6s cubic-bezier(.16,1,.3,1); display:block; }
+    .gallery-card:hover img { transform:scale(1.06); }
+    .card-overlay { position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,oklch(from var(--bg) l c h / .95) 100%); display:flex; flex-direction:column; justify-content:flex-end; padding:20px; opacity:0; transform:translateY(8px); transition:opacity .4s,transform .4s cubic-bezier(.16,1,.3,1); }
+    .gallery-card:hover .card-overlay { opacity:1; transform:none; }
+    /* Always show overlay on touch devices */
+    @media (hover:none) { .card-overlay { opacity:1; transform:none; } }
+    .card-tag { font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-family:var(--ff-head); font-weight:700; margin-bottom:4px; }
+    .card-title { font-family:var(--ff-head); font-size:16px; font-weight:800; letter-spacing:-.01em; color:var(--text); margin-bottom:2px; }
+    .card-sub { font-size:11px; color:var(--muted); }
+    .card-note { font-size:9px; color:var(--accent); margin-top:4px; font-family:var(--ff-head); letter-spacing:.06em; }
+    .card-arrow { position:absolute; top:16px; right:16px; width:32px; height:32px; border:1px solid var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--accent); opacity:0; transition:opacity .3s; }
+    .gallery-card:hover .card-arrow { opacity:1; }
+
+    /* ─── ABOUT ─── */
+    #about { padding:100px var(--page-pad); background:var(--bg2); }
+    .about-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:72px; align-items:start; }
+    @media (max-width:768px) { .about-grid { grid-template-columns:1fr; gap:40px; } }
+    .about-photo { aspect-ratio:3/4; background:repeating-linear-gradient(-45deg,var(--surface) 0px,var(--surface) 6px,var(--bg2) 6px,var(--bg2) 12px); position:relative; overflow:hidden; }
+    .about-photo img { width:100%; height:100%; object-fit:cover; object-position:center top; display:block; }
+    .about-photo::after { content:'Headshot'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:monospace; font-size:12px; color:var(--muted); pointer-events:none; }
+    .about-photo.has-image::after { display:none; }
+    .about-photo-accent { position:absolute; bottom:0; left:0; right:0; height:3px; background:var(--accent); z-index:1; }
+    @media (max-width:768px) { .about-photo { aspect-ratio:4/3; max-height:320px; } }
+    .about-bio { font-size:15px; font-weight:300; color:var(--muted); line-height:1.85; margin-bottom:40px; }
+    .about-bio strong { color:var(--text); font-weight:400; }
+    .about-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:48px; padding-bottom:40px; border-bottom:1px solid var(--border); }
+    .stat-num { font-family:var(--ff-head); font-size:44px; font-weight:800; color:var(--accent); line-height:1; letter-spacing:-.03em; }
+    .stat-label { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+    .skills-title { font-family:var(--ff-head); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:20px; }
+    .skills-groups { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+    @media (max-width:400px) { .skills-groups { grid-template-columns:1fr; } }
+    .skill-group-name { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+    .skill-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .skill-tag { padding:4px 10px; border:1px solid var(--border); border-radius:2px; font-size:11px; color:var(--text); font-family:var(--ff-head); font-weight:600; letter-spacing:.04em; transition:border-color .2s,color .2s; }
+    .skill-tag.primary { border-color:oklch(from var(--accent) l c h / .5); color:var(--accent); background:var(--accent-glow); }
+
+    /* ─── CONTACT ─── */
+    #contact { padding:100px var(--page-pad); text-align:center; position:relative; overflow:hidden; }
+    .contact-bg { position:absolute; inset:0; background:radial-gradient(ellipse 50% 80% at 50% 50%,var(--accent-glow),transparent 70%); }
+    .contact-title { font-family:var(--ff-head); font-size:clamp(36px,6vw,76px); font-weight:800; letter-spacing:-.03em; text-transform:uppercase; line-height:1; margin-bottom:20px; position:relative; }
+    .contact-sub { font-size:15px; font-weight:300; color:var(--muted); max-width:440px; margin:0 auto 40px; position:relative; }
+    .contact-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; position:relative; }
+    .teal { color:var(--accent); }
+
+    /* ─── FOOTER ─── */
+    footer { padding:24px var(--page-pad); border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--bg2); flex-wrap:wrap; gap:12px; }
+    .footer-name { font-family:var(--ff-head); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+    .footer-links { display:flex; gap:24px; flex-wrap:wrap; }
+    .footer-links a { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .footer-links a:hover { color:var(--accent); }
+    .footer-copy { font-size:11px; color:var(--border); }
+  </style>
+</head>
+<body>
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+  <div id="root"></div>
+
+  <script type="text/babel" src="assets/tweaks-panel.jsx"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    /* ═══════════════════════════════════════════════════════
+       ██████████████  EDIT YOUR PORTFOLIO HERE  ████████████
+       ═══════════════════════════════════════════════════════
+
+       CONTENTS:
+         1. PERSONAL INFO      — name, tagline, contact links
+         2. HERO               — background image + subtitle
+         3. FEATURED PROJECT   — case study content
+         4. ENVIRONMENTS       — gallery images (tab 1)
+         5. HARD SURFACE       — gallery images (tab 2)
+         6. ABOUT              — bio, stats, skills
+         7. CONTACT            — CTA copy
+         8. FOOTER             — social links
+
+       HOW TO ADD A NEW IMAGE:
+         - Drop the file into assets/images/
+         - Add a new object to ENVIRONMENTS or HARD_SURFACE below
+         - Done!
+
+       HOW TO ADD A NEW PAGE / PROJECT:
+         - Create a new section in the JSX below (copy FeaturedProject)
+         - Add a nav link in the Nav component
+         - Or link to a separate HTML file in assets/
+
+    ════════════════════════════════════════════════════════ */
+
+    /* ── 1. PERSONAL INFO ─────────────────────────────── */
+    const INFO = {
+      name:       'Amiel Goco',
+      initials:   'AG',
+      tagline:    'Senior 3D Environment & Hard Surface Artist',
+      subTagline: 'AAA Games & Film · Available for Senior Roles',
+      email:      'amiel@example.com',       // ← replace
+      website:    'amielgoco.github.io',      // ← replace
+      artstation: 'artstation.com/amielgoco', // ← replace
+      linkedin:   'linkedin.com/in/amielgoco',// ← replace
+      resumePdf:  'assets/pdf/resume.pdf',    // ← replace (or leave blank)
+    };
+
+    /* ── 2. HERO ──────────────────────────────────────── */
+    const HERO = {
+      // Background image — shown full-viewport behind your name
+      // Drop new image in assets/images/ and update path:
+      bgImage: 'assets/images/reach-hotel.jpg',
+      eyebrow: 'Available for Senior Roles · Games & Film',
+    };
+
+    /* ── 3. FEATURED PROJECT (Case Study) ────────────── */
+    const FEATURED = {
+      label:    'Case Study · Reach',
+      title:    'Environment\nLevel Art',
+      heroImg:  'assets/images/reach-hotel.jpg',
+      heroAlt:  'Reach — flooded hotel ruins environment',
+      meta: [
+        { label: 'Project',  value: 'Reach' },
+        { label: 'Role',     value: 'Environment Artist' },
+        { label: 'Software', value: 'Blender · Substance · UE5' },
+        { label: 'Platform', value: 'AAA Games' },
+      ],
+      // Two-column body text — edit freely
+      col1: {
+        heading1: 'Overview',
+        body1: `A large-scale gravity-defying ruin environment set in a flooded, partially inverted cityscape.
+The level features a hotel facade, street debris, submerged architecture and dramatic teal water
+volumes — all designed to support first-person gameplay and cinematic camera paths.`,
+        heading2: 'Environment Design',
+        body2: `Every surface tells a story — crumbling plaster, flood waterlines, scattered props —
+all built modularly for level-wide reuse while feeling handcrafted at hero scale.`,
+      },
+      col2: {
+        heading1: 'Technical Approach',
+        body1: `Geometry built in Blender with a modular-first workflow, textured via Substance Painter
+using layered wear and flood-damage masks. Integrated into the engine with custom water shader
+and volumetric atmosphere passes.`,
+        heading2: 'Lighting',
+        body2: `Lighting contrast between warm interior practicals and the cool, saturated exterior water glow
+guides player navigation through complex geometry without traditional level boundaries.`,
+      },
+      // Three breakdown images at the bottom
+      breakdown: [
+        { img: 'assets/images/reach-chasm.png',      caption: 'Reach — vertical chasm, volumetric lighting' },
+        { img: 'assets/images/detective-room.jpg',   caption: 'Detective Room — full establishing shot' },
+        { img: 'assets/images/detective-overhead.jpg', caption: 'Detective Room — cinematic overhead' },
+      ],
+    };
+
+    /* ── 4. ENVIRONMENTS GALLERY ──────────────────────
+       wide:true  → spans 2 columns (use for hero shots)
+       tall:true  → taller aspect ratio card
+       Add as many objects as you like — the grid auto-flows.
+    ─────────────────────────────────────────────────── */
+    const ENVIRONMENTS = [
+      {
+        img:   'assets/images/reach-hotel.jpg',
+        title: 'Reach',
+        sub:   'Flooded Hotel · Level Environment',
+        tag:   'REACH',
+        wide:  true,
+      },
+      {
+        img:   'assets/images/reach-chasm.png',
+        title: 'Reach',
+        sub:   'Vertical Chasm · Volumetric Light',
+        tag:   'REACH',
+      },
+      {
+        img:   'assets/images/frenzies-arena-smg.png',
+        title: 'Frenzies',
+        sub:   'Neon Arena · In-Engine',
+        tag:   'FRENZIES',
+      },
+      {
+        img:   'assets/images/arkham-corridor.jpg',
+        title: 'Arkham',
+        sub:   'Institutional Interior',
+        tag:   'ARKHAM',
+      },
+      {
+        img:   'assets/images/detective-room.jpg',
+        title: 'Detective Room',
+        sub:   '1940s Interior · Full Shot',
+        tag:   'DETECTIVE',
+      },
+      {
+        img:   'assets/images/detective-overhead.jpg',
+        title: 'Detective Room',
+        sub:   '1940s Interior · Overhead',
+        tag:   'DETECTIVE',
+      },
+      /* ── ADD NEW ENVIRONMENT HERE ──
+      {
+        img:   'assets/images/your-new-image.jpg',
+        title: 'Project Name',
+        sub:   'Description · Engine',
+        tag:   'PROJECT TAG',
+        wide:  false,  // set true for a 2-column hero card
+      },
+      */
+    ];
+
+    /* ── 5. HARD SURFACE GALLERY ──────────────────────
+       tall:true  → portrait aspect ratio (good for weapon renders)
+       note       → small text shown on hover (e.g. "updated renders coming")
+    ─────────────────────────────────────────────────── */
+    const HARD_SURFACE = [
+      {
+        img:   'assets/images/frenzies-gun-rifle.png',
+        title: 'Frenzies Rifle',
+        sub:   'Sci-fi Rifle · Hero Renders',
+        tag:   'FRENZIES',
+        tall:  true,
+        note:  'Studio renders — in-engine version coming',
+      },
+      {
+        img:   'assets/images/frenzies-gun-smg.png',
+        title: 'Frenzies SMG',
+        sub:   'Compact SMG · Hero Renders',
+        tag:   'FRENZIES',
+        tall:  true,
+        note:  'Studio renders — in-engine version coming',
+      },
+      {
+        img:   'assets/images/frenzies-arena-rifle.jpg',
+        title: 'Frenzies',
+        sub:   'Weapons In-Engine · UE5',
+        tag:   'FRENZIES',
+      },
+      {
+        img:   'assets/images/detective-desk.jpg',
+        title: 'Detective Desk',
+        sub:   'Prop Sheet · 1,248 Tris · 5.12px/cm',
+        tag:   'DETECTIVE',
+      },
+      /* ── ADD NEW HARD SURFACE PIECE HERE ──
+      {
+        img:   'assets/images/your-weapon.jpg',
+        title: 'Weapon Name',
+        sub:   'Type · Software',
+        tag:   'PROJECT TAG',
+        tall:  true,
+      },
+      */
+    ];
+
+    /* ── 6. ABOUT ─────────────────────────────────────
+       Set headshot: to 'assets/images/your-headshot.jpg'
+       once you have a photo. Leave as null for placeholder.
+    ─────────────────────────────────────────────────── */
+    const ABOUT = {
+      headshot: null, // e.g. 'assets/images/headshot.jpg'
+      bio: [
+        `I'm <strong>Amiel Goco</strong>, a Senior 3D Artist with <strong>8+ years</strong> of production
+experience across AAA game studios and film VFX pipelines. I specialize in building
+<strong>large-scale environment art</strong> and <strong>hero hard surface assets</strong> — from blockout
+to final polish — using real-time and offline renderers.`,
+        `My work has shipped across <strong>PC and console</strong>. I thrive in collaborative environments
+and have led small teams on feature environments. Equally comfortable deep in the weeds on a
+single hero prop or directing the visual language of an entire level.
+<strong>Additional NDA work available for review under confidentiality.</strong>`,
+      ],
+      stats: [
+        { num: '8+',  label: 'Years in production' },
+        { num: '3+',  label: 'Shipped titles' },
+        { num: 'UE5', label: 'Real-time pipeline' },
+      ],
+      skills: [
+        { group: '3D & Sculpt',  tags: ['Blender', 'ZBrush', 'Maya'],                         primary: ['Blender'] },
+        { group: 'Texturing',    tags: ['Substance Painter', 'Substance Designer', 'Marmoset'],primary: ['Substance Painter', 'Substance Designer'] },
+        { group: 'Real-time',    tags: ['Unreal Engine 5', 'Lumen', 'Nanite'],                 primary: ['Unreal Engine 5'] },
+        { group: 'Pipeline',     tags: ['Perforce / Git', 'Jira', 'Shotgrid'],                 primary: [] },
+      ],
+    };
+
+    /* ── 7. CONTACT ───────────────────────────────── */
+    const CONTACT = {
+      title:    "Let's Build\nSomething Epic.",
+      subtitle: 'Available for senior roles, contract work, and remote positions at world-class game and film studios.',
+    };
+
+    /* ═══════════════════════════════════════════════
+       END OF CONFIG — don't edit below unless you
+       want to change layout or add new sections.
+    ═══════════════════════════════════════════════ */
+
+    // ── TWEAK DEFAULTS ──
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "direction": "void",
+      "accentHue": 170,
+      "showGrid": true
+    }/*EDITMODE-END*/;
+
+    // ── CURSOR (desktop only) ──
+    function Cursor() {
+      useEffect(() => {
+        if (window.matchMedia('(hover: none)').matches) return;
+        const dot  = document.getElementById('cursor-dot');
+        const ring = document.getElementById('cursor-ring');
+        const pos  = { x: 0, y: 0 };
+        const rPos = { x: 0, y: 0 };
+        const lerp = (a, b, t) => a + (b - a) * t;
+
+        const onMove = (e) => {
+          pos.x = e.clientX; pos.y = e.clientY;
+          dot.style.left = e.clientX + 'px';
+          dot.style.top  = e.clientY + 'px';
+        };
+        window.addEventListener('mousemove', onMove);
+
+        let raf;
+        const loop = () => {
+          rPos.x = lerp(rPos.x, pos.x, 0.12);
+          rPos.y = lerp(rPos.y, pos.y, 0.12);
+          ring.style.left = rPos.x + 'px';
+          ring.style.top  = rPos.y + 'px';
+          raf = requestAnimationFrame(loop);
+        };
+        loop();
+
+        const onEnter = () => document.body.classList.add('cursor-hover');
+        const onLeave = () => document.body.classList.remove('cursor-hover');
+        document.querySelectorAll('a, button, .gallery-card').forEach(el => {
+          el.addEventListener('mouseenter', onEnter);
+          el.addEventListener('mouseleave', onLeave);
+        });
+        return () => { window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf); };
+      }, []);
+      return null;
+    }
+
+    // ── SCROLL REVEAL ──
+    function useScrollReveal() {
+      useEffect(() => {
+        const t = setTimeout(() => {
+          const els = document.querySelectorAll('.reveal');
+          const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+          }, { threshold: 0 });
+          els.forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight) el.classList.add('visible');
+            else obs.observe(el);
+          });
+        }, 60);
+        return () => clearTimeout(t);
+      }, []);
+    }
+
+    // ── NAV SCROLL ──
+    function useNavScroll() {
+      useEffect(() => {
+        const nav = document.querySelector('nav');
+        const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 60);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+    }
+
+    // ── NAV ──
+    function Nav() {
+      return (
+        <nav>
+          <a href="#hero" className="nav-logo">{INFO.initials}<span>.</span></a>
+          <div className="nav-links">
+            <a href="#featured" className="nav-hide-mobile">Case Study</a>
+            <a href="#gallery"  className="nav-hide-mobile">Work</a>
+            <a href="#about"    className="nav-hide-mobile">About</a>
+            <a href="#contact"  className="nav-cta">Hire Me</a>
+          </div>
+        </nav>
+      );
+    }
+
+    // ── HERO ──
+    function Hero({ showGrid }) {
+      return (
+        <section id="hero" data-screen-label="01 Hero">
+          <div className="hero-bg-img" style={{ backgroundImage: `url('${HERO.bgImage}')` }} />
+          <div className="hero-bg-overlay" />
+          {showGrid && <div className="hero-grid-overlay" />}
+          <div className="hero-content">
+            <div className="hero-eyebrow reveal">{HERO.eyebrow}</div>
+            <div className="hero-name">
+              <div className="reveal reveal-delay-1">{INFO.name.split(' ')[0]}</div>
+              <div className="reveal reveal-delay-2">{INFO.name.split(' ')[1]}<span className="accent-word">.</span></div>
+            </div>
+            <div className="hero-bottom">
+              <div className="hero-desc reveal reveal-delay-3">
+                <strong>{INFO.tagline}</strong> — crafting worlds and weapons for AAA games and blockbuster film.
+                8+ years pushing the limits of real-time and cinematic pipelines.
+              </div>
+              <div className="hero-actions reveal reveal-delay-4">
+                <a href="#gallery" className="btn-primary">
+                  View Work
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M1 7h12M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </a>
+                <a href="#contact" className="btn-ghost">Get in Touch</a>
+              </div>
+            </div>
+          </div>
+          <div className="scroll-hint"><div className="scroll-hint-line" />Scroll</div>
+        </section>
+      );
+    }
+
+    // ── TICKER ──
+    const TICKER_ITEMS = ['Environment Art','Hard Surface','Unreal Engine 5','Blender','Substance Painter','Lumen & Nanite','PBR Texturing','Modular Kits','World Building','Weapon Art'];
+    const tickerFull = [...TICKER_ITEMS, ...TICKER_ITEMS];
+    function Ticker() {
+      return (
+        <div className="ticker-wrap">
+          <div className="ticker-track">
+            {tickerFull.map((item, i) => (
+              <span className="ticker-item" key={i}><span className="ticker-dot" />{item}</span>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ── FEATURED PROJECT ──
+    function FeaturedProject() {
+      const { label, title, heroImg, heroAlt, meta, col1, col2, breakdown } = FEATURED;
+      return (
+        <section id="featured" data-screen-label="02 Featured Project">
+          <div className="featured-inner">
+            <div className="reveal">
+              <div className="section-label">{label}</div>
+              <div className="section-title">{title.split('\n').map((l,i) => <span key={i}>{l}{i < title.split('\n').length-1 && <br/>}</span>)}</div>
+            </div>
+            <div className="featured-hero-img reveal">
+              <img src={heroImg} alt={heroAlt} />
+            </div>
+            <div className="featured-meta reveal">
+              {meta.map((m, i) => (
+                <div className="featured-meta-item" key={i}>
+                  <div className="meta-label">{m.label}</div>
+                  <div className="meta-value">{m.value}</div>
+                </div>
+              ))}
+            </div>
+            <div className="featured-body">
+              <div className="featured-text reveal">
+                <h3>{col1.heading1}</h3>
+                <p>{col1.body1}</p>
+                <h3 style={{marginTop:'24px'}}>{col1.heading2}</h3>
+                <p>{col1.body2}</p>
+              </div>
+              <div className="featured-text reveal reveal-delay-2">
+                <h3>{col2.heading1}</h3>
+                <p>{col2.body1}</p>
+                <h3 style={{marginTop:'24px'}}>{col2.heading2}</h3>
+                <p>{col2.body2}</p>
+              </div>
+            </div>
+            <div className="featured-breakdown reveal">
+              {breakdown.map((b, i) => (
+                <div className="breakdown-item" key={i}>
+                  <img src={b.img} alt={b.caption} />
+                  <div className="bd-label">{b.caption}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── GALLERY CARD ──
+    function GalleryCard({ item, index }) {
+      const { img, title, sub, tag, wide, tall, note } = item;
+      const aspect = wide ? '32/10' : tall ? '9/14' : '16/10';
+      return (
+        <div
+          className="gallery-card reveal"
+          data-wide={wide ? 'true' : 'false'}
+          data-tall={tall ? 'true' : 'false'}
+          style={{
+            gridColumn: wide ? 'span 2' : undefined,
+            aspectRatio: aspect,
+            transitionDelay: `${(index % 3) * 0.1}s`,
+          }}
+        >
+          <img src={img} alt={title} style={{ objectPosition: tall ? 'center top' : 'center' }} />
+          <div className="card-overlay">
+            <div className="card-tag">{tag}</div>
+            <div className="card-title">{title}</div>
+            <div className="card-sub">{sub}</div>
+            {note && <div className="card-note">↻ {note}</div>}
+          </div>
+          <div className="card-arrow">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M1 13L13 1M13 1H4M13 1V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </div>
+        </div>
+      );
+    }
+
+    // ── GALLERY ──
+    function Gallery() {
+      const [tab, setTab] = useState('environments');
+      const list = tab === 'environments' ? ENVIRONMENTS : HARD_SURFACE;
+      return (
+        <section id="gallery" data-screen-label="03 Gallery">
+          <div className="section-label reveal">Selected Work</div>
+          <div className="section-title reveal">Portfolio</div>
+          <div className="gallery-tabs reveal">
+            <button className={`gallery-tab${tab==='environments'?' active':''}`} onClick={() => setTab('environments')}>Environments</button>
+            <button className={`gallery-tab${tab==='hardSurface'?' active':''}`} onClick={() => setTab('hardSurface')}>Hard Surface</button>
+          </div>
+          <div className="gallery-grid">
+            {list.map((item, i) => <GalleryCard key={`${tab}-${i}`} item={item} index={i} />)}
+          </div>
+        </section>
+      );
+    }
+
+    // ── ABOUT ──
+    function About() {
+      return (
+        <section id="about" data-screen-label="04 About">
+          <div className="section-label reveal">Background</div>
+          <div className="section-title reveal">About</div>
+          <div className="about-grid">
+            <div className="reveal">
+              <div className={`about-photo${ABOUT.headshot ? ' has-image' : ''}`} style={{ position:'relative' }}>
+                {ABOUT.headshot && <img src={ABOUT.headshot} alt={INFO.name} />}
+                <div className="about-photo-accent" />
+              </div>
+            </div>
+            <div>
+              {ABOUT.bio.map((b, i) => (
+                <p key={i} className={`about-bio reveal${i>0?' reveal-delay-1':''}`} dangerouslySetInnerHTML={{ __html: b }} />
+              ))}
+              <div className="about-stats reveal reveal-delay-2">
+                {ABOUT.stats.map((s, i) => (
+                  <div key={i}>
+                    <div className="stat-num">{s.num}</div>
+                    <div className="stat-label">{s.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="reveal reveal-delay-3">
+                <div className="skills-title">Software & Tools</div>
+                <div className="skills-groups">
+                  {ABOUT.skills.map((g, i) => (
+                    <div key={i}>
+                      <div className="skill-group-name">{g.group}</div>
+                      <div className="skill-tags">
+                        {g.tags.map((t, j) => (
+                          <span key={j} className={`skill-tag${g.primary.includes(t)?' primary':''}`}>{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // ── CONTACT ──
+    function Contact() {
+      const lines = CONTACT.title.split('\n');
+      return (
+        <section id="contact" data-screen-label="05 Contact">
+          <div className="contact-bg" />
+          <div className="section-label reveal" style={{justifyContent:'center'}}>Open to Opportunities</div>
+          <div className="contact-title reveal reveal-delay-1">
+            {lines.map((l, i) => (
+              <span key={i}>
+                {i === lines.length-1
+                  ? l.split(' ').map((w, j) => j === l.split(' ').length-1
+                      ? <span key={j} className="teal">{w}</span>
+                      : <span key={j}>{w} </span>)
+                  : <>{l}<br/></>}
+              </span>
+            ))}
+          </div>
+          <p className="contact-sub reveal reveal-delay-2">{CONTACT.subtitle}</p>
+          <div className="contact-actions reveal reveal-delay-3">
+            <a href={`mailto:${INFO.email}`} className="btn-primary">Send a Message</a>
+            {INFO.resumePdf && <a href={INFO.resumePdf} className="btn-ghost" target="_blank" rel="noopener">Download Resume</a>}
+          </div>
+        </section>
+      );
+    }
+
+    // ── FOOTER ──
+    function Footer() {
+      return (
+        <footer>
+          <div className="footer-name">{INFO.name}</div>
+          <div className="footer-links">
+            {INFO.artstation && <a href={`https://${INFO.artstation}`} target="_blank" rel="noopener">ArtStation</a>}
+            {INFO.linkedin   && <a href={`https://${INFO.linkedin}`}   target="_blank" rel="noopener">LinkedIn</a>}
+          </div>
+          <div className="footer-copy">© {new Date().getFullYear()} {INFO.name}</div>
+        </footer>
+      );
+    }
+
+    // ── APP ──
+    function App() {
+      const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+      useEffect(() => {
+        document.body.className = `dir-${tweaks.direction}`;
+      }, [tweaks.direction]);
+
+      useEffect(() => {
+        const hue = tweaks.accentHue;
+        document.documentElement.style.setProperty('--accent',      `oklch(0.68 0.16 ${hue})`);
+        document.documentElement.style.setProperty('--accent-glow', `oklch(0.68 0.16 ${hue} / 0.22)`);
+      }, [tweaks.accentHue]);
+
+      useScrollReveal();
+      useNavScroll();
+
+      return (
+        <>
+          <Cursor />
+          <Nav />
+          <Hero showGrid={tweaks.showGrid} />
+          <Ticker />
+          <FeaturedProject />
+          <Gallery />
+          <About />
+          <Contact />
+          <Footer />
+
+          <TweaksPanel>
+            <TweakSection title="Visual Direction">
+              <TweakRadio
+                label="Mood"
+                options={[{value:'void',label:'Void'},{value:'studio',label:'Studio'},{value:'editorial',label:'Editorial'}]}
+                value={tweaks.direction}
+                onChange={v => setTweak('direction', v)}
+              />
+            </TweakSection>
+            <TweakSection title="Accent Color">
+              <TweakSlider label="Hue" min={150} max={210} step={1} value={tweaks.accentHue} onChange={v => setTweak('accentHue', v)} />
+            </TweakSection>
+            <TweakSection title="Hero">
+              <TweakToggle label="Grid overlay" value={tweaks.showGrid} onChange={v => setTweak('showGrid', v)} />
+            </TweakSection>
+          </TweaksPanel>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

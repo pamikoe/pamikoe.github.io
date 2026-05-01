@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amiel Goco — Portfolio PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── SCREEN: preview mode ── */
+    :root {
+      --accent: #2dd4bf;
+      --accent-dim: #1a9e8f;
+      --bg: #0d1117;
+      --text: #f0f0ee;
+      --muted: #8a8f99;
+      --border: #2a2f38;
+      --ff-head: 'Syne', sans-serif;
+      --ff-body: 'DM Sans', sans-serif;
+      --page-w: 794px;   /* A4 at 96dpi */
+      --page-h: 1123px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a1a;
+      font-family: var(--ff-body);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 40px 20px 80px;
+    }
+
+    /* ── PRINT INSTRUCTIONS BANNER ── */
+    .print-bar {
+      width: var(--page-w);
+      max-width: 100%;
+      background: var(--accent);
+      color: #0d1117;
+      font-family: var(--ff-head);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .print-bar button {
+      background: #0d1117;
+      color: var(--accent);
+      border: none;
+      font-family: var(--ff-head);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 7px 18px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .print-bar button:hover { background: #1a2a28; }
+
+    /* ── PAGE SHELL ── */
+    .page {
+      width: var(--page-w);
+      max-width: 100%;
+      min-height: var(--page-h);
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* ── PAGE 1: COVER ── */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      height: var(--page-h);
+    }
+    .cover-img {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      display: block;
+      filter: brightness(0.55) saturate(0.85);
+    }
+    .cover-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 40%, var(--bg) 100%);
+    }
+    .cover-bottom {
+      padding: 40px 48px 48px;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .cover-eyebrow {
+      font-family: var(--ff-head);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .cover-eyebrow::before {
+      content: '';
+      display: block; width: 28px; height: 1px;
+      background: var(--accent);
+    }
+    .cover-name {
+      font-family: var(--ff-head);
+      font-weight: 800;
+      font-size: 72px;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .cover-name span { color: var(--accent); }
+    .cover-title {
+      font-family: var(--ff-head);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 32px;
+    }
+    .cover-meta-row {
+      display: flex;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+    }
+    .cover-meta-item {
+      flex: 1;
+      border-right: 1px solid var(--border);
+      padding-right: 24px;
+      margin-right: 24px;
+    }
+    .cover-meta-item:last-child { border-right: none; }
+    .cmeta-label {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cmeta-value {
+      font-family: var(--ff-head);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cmeta-value a { color: var(--accent); text-decoration: none; }
+
+    /* ── SHARED PAGE ELEMENTS ── */
+    .page-header {
+      padding: 36px 48px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 32px;
+    }
+    .page-section-label {
+      font-family: var(--ff-head);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .page-section-label::before {
+      content: '';
+      display: block; width: 20px; height: 1px;
+      background: var(--accent);
+    }
+    .page-number {
+      font-family: var(--ff-head);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--border);
+    }
+    .page-title {
+      font-family: var(--ff-head);
+      font-weight: 800;
+      font-size: 36px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .page-game-tag {
+      font-family: var(--ff-head);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .page-body { padding: 0 48px 36px; }
+
+    /* ── FOOTER STRIP ── */
+    .page-footer {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 10px 48px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg);
+    }
+    .page-footer-name {
+      font-family: var(--ff-head);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--border);
+    }
+    .page-footer-url {
+      font-size: 9px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── IMAGE GRID HELPERS ── */
+    .img-full {
+      width: 100%; display: block;
+      object-fit: cover;
+    }
+    .img-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .img-2col img { width: 100%; display: block; object-fit: cover; }
+    .img-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3px;
+    }
+    .img-3col img { width: 100%; display: block; object-fit: cover; }
+    .img-hero-split {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 3px;
+    }
+    .img-hero-split img { width: 100%; display: block; object-fit: cover; }
+
+    /* caption */
+    .img-caption {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+    .caption-row {
+      display: flex; gap: 3px;
+    }
+    .caption-row span { flex: 1; }
+
+    /* ── PAGE 2/3: REACH ── */
+    .reach-hero {
+      height: 380px;
+      overflow: hidden;
+      position: relative;
+    }
+    .reach-hero img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 40%;
+      display: block;
+    }
+    .reach-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, var(--bg) 0%, transparent 35%);
+    }
+    .reach-hero-text {
+      position: absolute;
+      bottom: 28px; left: 48px;
+    }
+
+    /* ── PAGE 4: FRENZIES ── */
+    .frenzies-hero {
+      height: 300px; overflow: hidden;
+    }
+    .frenzies-hero img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      display: block;
+    }
+
+    /* ── PAGE 5: ARKHAM ── */
+    .arkham-hero {
+      height: 400px; overflow: hidden;
+    }
+    .arkham-hero img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      display: block;
+    }
+
+    /* ── PAGE 6: DETECTIVE ── */
+    .detective-trio {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 3px;
+    }
+    .detective-trio .span2 { grid-column: span 2; }
+    .detective-trio img { width: 100%; display: block; object-fit: cover; }
+
+    /* ── PAGE 7: HARD SURFACE ── */
+    .guns-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .guns-row img { width: 100%; display: block; object-fit: cover; }
+
+    /* ── PAGE 8: ABOUT ── */
+    .about-page {
+      padding: 0 48px 80px;
+    }
+    .about-stats-row {
+      display: flex; gap: 0;
+      border: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .about-stat {
+      flex: 1;
+      padding: 20px 24px;
+      border-right: 1px solid var(--border);
+    }
+    .about-stat:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--ff-head);
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .stat-lbl {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .about-bio {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 28px;
+      max-width: 580px;
+    }
+    .about-bio strong { color: var(--text); font-weight: 500; }
+    .skills-section-title {
+      font-family: var(--ff-head);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .skill-col-name {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .skill-item {
+      font-family: var(--ff-head);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .skill-item.primary { color: var(--accent); }
+    .credits-section {
+      margin-top: 8px;
+    }
+    .credits-title {
+      font-family: var(--ff-head);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .credits-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3px;
+    }
+    .credit-item {
+      padding: 12px 16px;
+      background: #12181f;
+      border: 1px solid var(--border);
+    }
+    .credit-game {
+      font-family: var(--ff-head);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+    .credit-role {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* ── PRINT MEDIA ── */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        gap: 0;
+      }
+      .print-bar { display: none; }
+      .page {
+        width: 100%;
+        min-height: 100vh;
+        page-break-after: always;
+        break-after: page;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-bar">
+    <span>AMIEL GOCO — PORTFOLIO · Press Cmd+P / Ctrl+P to save as PDF · Set margins to None, Background graphics ON</span>
+    <button onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <!-- ══ PAGE 1: COVER ══ -->
+  <div class="page cover">
+    <div class="cover-img">
+      <img src="uploads/REACH_render_JTC.jpg" alt="Reach environment" />
+      <div class="cover-img-overlay"></div>
+    </div>
+    <div class="cover-bottom">
+      <div class="cover-eyebrow">Senior 3D Artist · Environment &amp; Hard Surface</div>
+      <div class="cover-name">Amiel<br/>Goco<span>.</span></div>
+      <div class="cover-title">Environment Art · Hard Surface · Weapons · AAA Games &amp; Film</div>
+      <div class="cover-meta-row">
+        <div class="cover-meta-item">
+          <div class="cmeta-label">Email</div>
+          <div class="cmeta-value"><a href="mailto:amiel@example.com">amiel@example.com</a></div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cmeta-label">Website</div>
+          <div class="cmeta-value"><a href="#">amielgoco.github.io</a></div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cmeta-label">ArtStation</div>
+          <div class="cmeta-value"><a href="#">artstation.com/amielgoco</a></div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="cmeta-label">LinkedIn</div>
+          <div class="cmeta-value"><a href="#">linkedin.com/in/amielgoco</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 2: REACH — HERO ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">Environment Art · 01</div>
+        <div class="page-title">Reach</div>
+        <div class="page-game-tag">AAA Game · Level Environment · Blender · Substance Painter · UE5</div>
+      </div>
+      <div class="page-number">02 / 08</div>
+    </div>
+    <div class="page-body">
+      <!-- Hero wide -->
+      <div style="height:340px; overflow:hidden; margin-bottom:3px;">
+        <img src="uploads/REACH_render_JTC.jpg" alt="Reach hotel ruins"
+          style="width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block;" />
+      </div>
+      <!-- Chasm shot -->
+      <div style="height:240px; overflow:hidden; margin-bottom:6px;">
+        <img src="uploads/REACH_render_PA3_01.png" alt="Reach vertical chasm"
+          style="width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;" />
+      </div>
+      <div class="caption-row">
+        <span class="img-caption">↑ Flooded hotel ruins — gravity-defying level environment with teal water volumes</span>
+        <span class="img-caption" style="text-align:right;">↑ Vertical chasm — volumetric god rays, blue energy rock veins</span>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 3: REACH — PROCESS ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">Environment Art · Case Study</div>
+        <div class="page-title">Reach — Process</div>
+        <div class="page-game-tag">Level Design · Atmosphere · Modular Environment Kit</div>
+      </div>
+      <div class="page-number">03 / 08</div>
+    </div>
+    <div class="page-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;">
+        <div>
+          <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">Overview</p>
+          <p style="font-size:12px;font-weight:300;color:var(--muted);line-height:1.8;">
+            Large-scale gravity-defying ruin environment set in a flooded, partially inverted cityscape.
+            Features a hotel facade, street debris, submerged architecture and dramatic teal water volumes —
+            all supporting first-person gameplay and cinematic camera paths.
+          </p>
+        </div>
+        <div>
+          <p style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">Technical</p>
+          <p style="font-size:12px;font-weight:300;color:var(--muted);line-height:1.8;">
+            Modular geometry built in <strong style="color:var(--text);font-weight:500;">Blender</strong>, textured in
+            <strong style="color:var(--text);font-weight:500;">Substance Painter</strong> with layered wear and
+            flood-damage masks. Integrated with custom water shader and volumetric atmosphere passes.
+            Lighting contrast between warm practicals and cool exterior water glow guides player navigation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Stats bar -->
+      <div style="display:flex;gap:0;border:1px solid var(--border);margin-bottom:24px;">
+        <div style="flex:1;padding:14px 18px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--ff-head);font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-0.03em;">200+</div>
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:2px;">Unique props</div>
+        </div>
+        <div style="flex:1;padding:14px 18px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--ff-head);font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-0.03em;">40+</div>
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:2px;">Master materials</div>
+        </div>
+        <div style="flex:1;padding:14px 18px;border-right:1px solid var(--border);">
+          <div style="font-family:var(--ff-head);font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-0.03em;">3</div>
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:2px;">Distinct zones</div>
+        </div>
+        <div style="flex:1;padding:14px 18px;">
+          <div style="font-family:var(--ff-head);font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-0.03em;">UE5</div>
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:2px;">Lumen + Nanite</div>
+        </div>
+      </div>
+
+      <!-- Two stacked images -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+        <div style="height:280px;overflow:hidden;">
+          <img src="uploads/REACH_render_JTC.jpg" alt="Reach detail"
+            style="width:100%;height:100%;object-fit:cover;object-position:60% 40%;display:block;" />
+        </div>
+        <div style="height:280px;overflow:hidden;">
+          <img src="uploads/REACH_render_PA3_01.png" alt="Reach chasm detail"
+            style="width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;" />
+        </div>
+      </div>
+      <div class="img-caption" style="margin-top:6px;">Left: Material & lighting detail — warm/cool contrast · Right: Vertical geometry & atmosphere</div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 4: FRENZIES ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">Environment &amp; Weapons · 02</div>
+        <div class="page-title">Frenzies</div>
+        <div class="page-game-tag">AAA Game · Neon Arena Environment · Hard Surface Weapons</div>
+      </div>
+      <div class="page-number">04 / 08</div>
+    </div>
+    <div class="page-body">
+      <!-- Full-width arena shot -->
+      <div style="height:300px;overflow:hidden;margin-bottom:3px;">
+        <img src="uploads/FRENZIES_keyart_SMG.png" alt="Frenzies neon arena"
+          style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" />
+      </div>
+      <div style="height:260px;overflow:hidden;margin-bottom:6px;">
+        <img src="uploads/FRENZIES_keyart_Rifle.jpg" alt="Frenzies rifle in-engine"
+          style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" />
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div class="img-caption">↑ Neon arena environment — saturated palette, practical neon signage, VFX integration</div>
+        <div style="text-align:right;">
+          <p style="font-size:9px;color:var(--accent);font-family:var(--ff-head);font-weight:700;letter-spacing:0.08em;">↻ Isolated hero weapon renders on next page</p>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 5: HARD SURFACE / WEAPONS ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">Hard Surface · Weapons</div>
+        <div class="page-title">Weapon Art</div>
+        <div class="page-game-tag">Frenzies · Blender · Substance Painter · PBR · Hero Renders</div>
+      </div>
+      <div class="page-number">05 / 08</div>
+    </div>
+    <div class="page-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:6px;">
+        <div>
+          <div style="overflow:hidden;margin-bottom:3px;">
+            <img src="uploads/frenzies_Rifle.png" alt="Frenzies Rifle"
+              style="width:100%;display:block;object-fit:cover;background:#111;" />
+          </div>
+          <div class="img-caption">Sci-fi Rifle — hero renders, two angles</div>
+        </div>
+        <div>
+          <div style="overflow:hidden;margin-bottom:3px;">
+            <img src="uploads/frenzies_SMG.png" alt="Frenzies SMG"
+              style="width:100%;display:block;object-fit:cover;background:#111;" />
+          </div>
+          <div class="img-caption">Compact SMG — hero renders, two angles</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:16px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;">
+        <div style="width:3px;height:40px;background:var(--accent);flex-shrink:0;"></div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.7;">
+          <strong style="color:var(--text);font-weight:500;">Modelled in Blender · Textured in Substance Painter · PBR workflow.</strong>
+          Both weapons are game-resolution assets built for first-person use — designed with
+          distinctive silhouettes that read clearly at small screen sizes and during rapid movement.
+          Updated in-engine renders available on request.
+        </p>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 6: ARKHAM ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">Environment Art · 03</div>
+        <div class="page-title">Arkham</div>
+        <div class="page-game-tag">AAA Game · Institutional Interior · Photoreal Lighting</div>
+      </div>
+      <div class="page-number">06 / 08</div>
+    </div>
+    <div class="page-body">
+      <div style="height:480px;overflow:hidden;margin-bottom:6px;">
+        <img src="uploads/ARKHAM_shot_01.jpg" alt="Arkham interior"
+          style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" />
+      </div>
+      <div class="img-caption">Institutional corridor — fluorescent practical lighting, tiled surfaces, deep perspective composition</div>
+      <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <p style="font-size:12px;font-weight:300;color:var(--muted);line-height:1.8;">
+          A photorealistic institutional interior designed to evoke dread through
+          emptiness and oppressive fluorescent lighting. Every surface detail —
+          <strong style="color:var(--text);font-weight:500;">chipped tile grout, stained ceilings, worn floor paint</strong>
+          — contributes to the environment's narrative without exposition.
+        </p>
+        <p style="font-size:12px;font-weight:300;color:var(--muted);line-height:1.8;">
+          Lighting is entirely practical — no sky or ambient fill.
+          The cool green-white fluorescents create a clinical, suffocating mood
+          that supports the game's psychological tone.
+          <strong style="color:var(--text);font-weight:500;">Blender geometry, Substance materials, engine integration.</strong>
+        </p>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 7: DETECTIVE ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">Environment &amp; Props · 04</div>
+        <div class="page-title">Detective Room</div>
+        <div class="page-game-tag">1940s Interior · Period Environment · Prop Art · Blender · Substance Painter</div>
+      </div>
+      <div class="page-number">07 / 08</div>
+    </div>
+    <div class="page-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:3px;">
+        <div style="height:240px;overflow:hidden;">
+          <img src="uploads/DETECTIVE_shot01.jpg" alt="Detective room wide"
+            style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" />
+        </div>
+        <div style="height:240px;overflow:hidden;">
+          <img src="uploads/DETECTIVE_shot02.jpg" alt="Detective room overhead"
+            style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" />
+        </div>
+      </div>
+      <div style="height:260px;overflow:hidden;margin-bottom:6px;">
+        <img src="uploads/DETECTIVE_desk.jpg" alt="Detective desk prop sheet"
+          style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;" />
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <div class="img-caption">↑ Establishing shot &amp; overhead — period-accurate 1940s styling</div>
+        <div class="img-caption" style="text-align:right;">↑ Prop breakdown sheet — Desk · 1,248 Tris · TD: 5.12px/cm</div>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 8: ABOUT ══ -->
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-section-label">About</div>
+        <div class="page-title">Amiel Goco</div>
+        <div class="page-game-tag">Senior 3D Artist · Available for Senior Roles · Games &amp; Film</div>
+      </div>
+      <div class="page-number">08 / 08</div>
+    </div>
+    <div class="about-page">
+      <div class="about-stats-row">
+        <div class="about-stat">
+          <div class="stat-num">8+</div>
+          <div class="stat-lbl">Years in production</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">3+</div>
+          <div class="stat-lbl">Shipped titles</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">AAA</div>
+          <div class="stat-lbl">Games &amp; Film</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">UE5</div>
+          <div class="stat-lbl">Real-time pipeline</div>
+        </div>
+      </div>
+
+      <p class="about-bio">
+        Senior 3D Artist specializing in <strong>large-scale environment art</strong> and
+        <strong>hero hard surface assets</strong> — from blockout to final polish — across
+        real-time and offline pipelines. I build worlds and weapons for AAA games and film,
+        working across the full art production pipeline: concept interpretation, high-poly
+        sculpt, game-res optimization, texturing, and engine integration.
+      </p>
+      <p class="about-bio">
+        I thrive in collaborative environments and have contributed to multiple shipped
+        titles across <strong>PC and console</strong>. Equally comfortable leading
+        a team on a feature environment or deep-diving a single hero prop.
+        <strong>Additional NDA work available for review under confidentiality.</strong>
+      </p>
+
+      <div class="skills-section-title">Software &amp; Tools</div>
+      <div class="skills-grid">
+        <div>
+          <div class="skill-col-name">3D &amp; Sculpt</div>
+          <div class="skill-item primary">Blender</div>
+          <div class="skill-item">ZBrush</div>
+          <div class="skill-item">Maya</div>
+        </div>
+        <div>
+          <div class="skill-col-name">Texturing</div>
+          <div class="skill-item primary">Substance Painter</div>
+          <div class="skill-item primary">Substance Designer</div>
+          <div class="skill-item">Marmoset Toolbag</div>
+        </div>
+        <div>
+          <div class="skill-col-name">Real-time</div>
+          <div class="skill-item primary">Unreal Engine 5</div>
+          <div class="skill-item">Lumen / Nanite</div>
+          <div class="skill-item">HLOD / LOD</div>
+        </div>
+        <div>
+          <div class="skill-col-name">Pipeline</div>
+          <div class="skill-item">Perforce / Git</div>
+          <div class="skill-item">Jira / Shotgrid</div>
+          <div class="skill-item">PBR Workflow</div>
+        </div>
+      </div>
+
+      <div class="credits-section">
+        <div class="credits-title">Shipped Credits</div>
+        <div class="credits-grid">
+          <div class="credit-item">
+            <div class="credit-game">Reach</div>
+            <div class="credit-role">Environment Artist</div>
+          </div>
+          <div class="credit-item">
+            <div class="credit-game">Frenzies</div>
+            <div class="credit-role">Environment &amp; Weapons Artist</div>
+          </div>
+          <div class="credit-item">
+            <div class="credit-game">Detective</div>
+            <div class="credit-role">Environment &amp; Prop Artist</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px;padding:16px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-family:var(--ff-head);font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px;">amiel@example.com</div>
+          <div style="font-size:10px;color:var(--muted);">Open to senior roles, contract &amp; remote · NDA work available on request</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px;color:var(--accent);font-family:var(--ff-head);font-weight:600;">amielgoco.github.io</div>
+          <div style="font-size:10px;color:var(--muted);">artstation.com/amielgoco</div>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer">
+      <span class="page-footer-name">Amiel Goco · Senior 3D Artist</span>
+      <span class="page-footer-url">amielgoco.github.io</span>
+    </div>
+  </div>
+
+  <script>
+    // Print helper
+    document.querySelector('.print-bar button').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>
